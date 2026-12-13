@@ -58,9 +58,14 @@ test('the FontCraft Workflows landing page cannot select itself as a parent', ()
   assert.ok(index > 0, 'Workflows must have a fixed index entry');
   const indexFile = fontcraft.lines.slice(index + 1).join('\n');
   assert.match(indexFile, /^      name: workflows$/m);
-  assert.match(
-    indexFile,
-    /^      fields:\n        - \*fontcraft_title\n        - \*fontcraft_description\n        - \*fontcraft_sidebar\n        - \*fontcraft_body\s*$/m,
-  );
+  const fields = fontcraft.lines.slice(index + 1)
+    .filter((line) => /^ {8}- /.test(line))
+    .map((line) => line.trim());
+  assert.deepEqual(fields, [
+    '- *fontcraft_title',
+    '- *fontcraft_description',
+    '- *fontcraft_sidebar',
+    '- *fontcraft_body',
+  ]);
   assert.ok(fontcraft.lines.slice(0, index).some((line) => option(line, 'name') === 'parent'));
 });
