@@ -50,3 +50,17 @@ test('every collection with a cover field uploads to the folder the cover schema
     assert.match(`${publicFolder}/example.webp`, pattern, `${name}: an uploaded cover fails the cover schema`);
   }
 });
+
+test('the FontCraft Workflows landing page cannot select itself as a parent', () => {
+  const fontcraft = collections().find(({ name }) => name === 'fontcraft');
+  assert.ok(fontcraft, 'missing FontCraft collection');
+  const index = fontcraft.lines.indexOf('    index_file:');
+  assert.ok(index > 0, 'Workflows must have a fixed index entry');
+  const indexFile = fontcraft.lines.slice(index + 1).join('\n');
+  assert.match(indexFile, /^      name: workflows$/m);
+  assert.match(
+    indexFile,
+    /^      fields:\n        - \*fontcraft_title\n        - \*fontcraft_description\n        - \*fontcraft_sidebar\n        - \*fontcraft_body\s*$/m,
+  );
+  assert.ok(fontcraft.lines.slice(0, index).some((line) => option(line, 'name') === 'parent'));
+});
